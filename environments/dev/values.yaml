@@ -15,7 +15,7 @@ email: johan.kristiansson@ltu.se
 environment: Development
 
 # Custom message for this environment
-message: "Hello from Development Environment!"
+message: "gitops moment"
 
 # Container image
 image:
