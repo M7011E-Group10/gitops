@@ -2,7 +2,7 @@
 
 app:
   name: hello-world
-  replicas: 4
+  replicas: 1
 
 # Development domain - change to your assigned domain
 domain: helloworld-dev.group-10-m7011e-ltu.se
@@ -15,7 +15,7 @@ email: johan.kristiansson@ltu.se
 environment: Development
 
 # Custom message for this environment
-message: "gitops moment"
+message: "Auto test"
 
 # Container image
 image:
