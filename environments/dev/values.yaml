@@ -2,7 +2,7 @@
 
 app:
   name: hello-world
-  replicas: 1
+  replicas: 3
 
 # Development domain - change to your assigned domain
 domain: helloworld-dev.group-10-m7011e-ltu.se
