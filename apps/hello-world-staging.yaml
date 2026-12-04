@@ -1,0 +1,24 @@
+# NOTE: This solution avoids having to add things manually and keeps things in our repo, but there will be 3 files for each service if we wan to use our environments. There's something called ApplicationSet that could solve this but I am lazy so it will be like this for now.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: hello-world-staging
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/M7011E-Group10/gitops
+    targetRevision: HEAD
+    path: hello-world-app                    # the chart folder
+    helm:
+      valueFiles:
+        - ../environments/staging/values.yaml      # relative to `path`
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: hello-world-staging
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

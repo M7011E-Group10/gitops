@@ -8,8 +8,8 @@ app:
 domain: helloworld-dev.group-10-m7011e-ltu.se
 
 # Email for Let's Encrypt certificates
-# TODO: Byt denna för guds skull
-email: johan.kristiansson@ltu.se
+# NOTE: Revert to original if issues arise
+email: eligru-3@student.ltu.se
 
 # Environment identifier
 environment: Development
