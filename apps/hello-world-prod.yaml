@@ -17,8 +17,6 @@ spec:
     server: https://kubernetes.default.svc
     namespace: hello-world-prod
   syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
+    manual:
     syncOptions:
       - CreateNamespace=true
