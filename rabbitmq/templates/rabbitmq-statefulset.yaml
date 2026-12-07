@@ -22,6 +22,13 @@ spec:
         - name: rabbitmq
           image: {{ .Values.Image }}
           imagePullPolicy: IfNotPresent
+          # Same issue as Postgres on this host: the default AppArmor profile
+          # blocks signals, so the image's `gosu` step (which drops root before
+          # starting RabbitMQ) spins at 100% CPU forever and the server never
+          # starts. Symptom: empty logs, PID 1 stuck as gosu. Requires k8s 1.30+.
+          securityContext:
+            appArmorProfile:
+              type: Unconfined
           ports:
             - name: amqp
               containerPort: 5672
