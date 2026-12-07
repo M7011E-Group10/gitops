@@ -1,0 +1,13 @@
+Image: rabbitmq:3.13-management
+StorageClassName: local-path
+Storage: 2Gi
+Timezone: "Europe/Stockholm"
+
+# Requests are what gets reserved on the node, limits how far it may grow.
+Resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi

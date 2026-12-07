@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: rabbitmq
+  labels:
+    app: rabbitmq
+spec:
+  serviceName: "rabbitmq-internal"
+  replicas: 1          # single node: the PVC is ReadWriteOnce and there is no clustering config
+  selector:
+    matchLabels:
+      app: rabbitmq
+  template:
+    metadata:
+      labels:
+        app: rabbitmq
+    spec:
+      # RabbitMQ stores data under rabbit@<hostname>; StatefulSet keeps the
+      # hostname stable (rabbitmq-0), so don't rename this StatefulSet or the
+      # existing data on the volume won't be picked up.
+      containers:
+        - name: rabbitmq
+          image: {{ .Values.Image }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: amqp
+              containerPort: 5672
+            - name: management
+              containerPort: 15672
+          env:
+            - name: TZ
+              value: {{ .Values.Timezone | quote }}
+          # Must contain RABBITMQ_DEFAULT_USER and RABBITMQ_DEFAULT_PASS.
+          # NOTE: these only take effect the first time the data volume is
+          # initialised. Changing the secret later does not change the password.
+          envFrom:
+            - secretRef:
+                name: rabbitmq-credentials
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/rabbitmq
+          # rabbitmq-diagnostics is slow to start (Erlang VM), so timeouts are generous.
+          startupProbe:
+            exec:
+              command: ["rabbitmq-diagnostics", "-q", "ping"]
+            periodSeconds: 10
+            timeoutSeconds: 15
+            failureThreshold: 30
+          livenessProbe:
+            exec:
+              command: ["rabbitmq-diagnostics", "-q", "ping"]
+            periodSeconds: 30
+            timeoutSeconds: 15
+          readinessProbe:
+            exec:
+              command: ["rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+            periodSeconds: 15
+            timeoutSeconds: 15
+          resources:
+            {{- toYaml .Values.Resources | nindent 12 }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: rabbitmq-pvc

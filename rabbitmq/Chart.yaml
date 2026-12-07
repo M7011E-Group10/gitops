@@ -1,0 +1,6 @@
+apiVersion: v2
+name: rabbitmq
+description: Single-node RabbitMQ message broker for the gamenight services
+type: application
+version: 0.0.1
+appVersion: "3.13"

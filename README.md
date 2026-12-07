@@ -13,7 +13,17 @@ kctl create secret generic keycloak-db-secret -n keycloak \
   --from-literal=username=keycloak --from-literal=password='kc-db-password'   # same password as the line above
 kctl create secret generic keycloak-admin-secret -n keycloak \
   --from-literal=username=admin --from-literal=password='choose-an-admin-password'
+
+# RabbitMQ (message broker for the gamenight services)
+# NOTE: only applied the first time RabbitMQ starts on an empty volume.
+kctl create namespace rabbitmq
+kctl create secret generic rabbitmq-credentials -n rabbitmq \
+  --from-literal=RABBITMQ_DEFAULT_USER=gamenight \
+  --from-literal=RABBITMQ_DEFAULT_PASS='choose-a-rabbitmq-password'
 ```
+
+The services reach RabbitMQ at `amqp://gamenight:<password>@rabbitmq.rabbitmq.svc.cluster.local:5672/`.
+The management UI isn't exposed publicly, use `kctl port-forward -n rabbitmq svc/rabbitmq 15672` and open http://localhost:15672.
 
 Then we apply the root config:
 ```bash
