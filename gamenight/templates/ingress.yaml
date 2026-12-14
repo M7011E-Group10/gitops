@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: gamenight
+  annotations:
+    cert-manager.io/cluster-issuer: {{ .Values.certIssuer }}
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - {{ .Values.domain }}
+      secretName: gamenight-tls
+  rules:
+    - host: {{ .Values.domain }}
+      http:
+        paths:
+          {{- range .Values.services }}
+          - path: {{ .path }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .name }}
+                port:
+                  number: {{ .port }}
+          {{- end }}

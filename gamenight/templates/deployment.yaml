@@ -1,0 +1,66 @@
+{{- range .Values.services }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .name }}
+  labels:
+    app.kubernetes.io/name: {{ .name }}
+    app.kubernetes.io/part-of: gamenight
+spec:
+  replicas: {{ $.Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .name }}
+        app.kubernetes.io/part-of: gamenight
+    spec:
+      {{- if .dbSchema }}
+      initContainers:
+        - name: migrate
+          image: "{{ $.Values.image.registry }}/gamenight-{{ .name }}:{{ $.Values.image.tag }}"
+          command: ["alembic", "upgrade", "head"]
+          envFrom:
+            - configMapRef:
+                name: {{ $.Values.configMapName }}
+            - secretRef:
+                name: {{ $.Values.secretName }}
+          env:
+            - name: DB_SCHEMA
+              value: {{ .dbSchema | quote }}
+      {{- end }}
+      containers:
+        - name: {{ .name }}
+          image: "{{ $.Values.image.registry }}/gamenight-{{ .name }}:{{ $.Values.image.tag }}"
+          ports:
+            - containerPort: {{ .port }}
+          envFrom:
+            - configMapRef:
+                name: {{ $.Values.configMapName }}
+            - secretRef:
+                name: {{ $.Values.secretName }}
+          env:
+            - name: SERVICE_NAME
+              value: {{ .name | quote }}
+            - name: API_PREFIX
+              value: {{ .path | quote }}
+            {{- if .dbSchema }}
+            - name: DB_SCHEMA
+              value: {{ .dbSchema | quote }}
+            {{- end }}
+          readinessProbe:
+            httpGet:
+              path: {{ .probePath }}
+              port: {{ .port }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: {{ .probePath }}
+              port: {{ .port }}
+            initialDelaySeconds: 15
+            periodSeconds: 20
+{{- end }}

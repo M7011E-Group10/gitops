@@ -1,0 +1,34 @@
+image:
+  registry: ghcr.io/m7011e-group10
+  tag: latest            # override per environment; prefer git SHAs
+
+domain: gamenight-dev.group-10-m7011e-ltu.se
+certIssuer: letsencrypt-staging   # must match a real clusterissuer name
+replicaCount: 1
+secretName: gamenight-secrets
+configMapName: gamenight-env
+
+services:
+  - name: frontend
+    port: 80
+    path: /
+    probePath: /
+  - name: game-night-service
+    port: 8000
+    path: /api/nights
+    probePath: /healthz
+    dbSchema: nights
+  - name: nomination-service
+    port: 8000
+    path: /api/nominations
+    probePath: /healthz
+    dbSchema: nominations
+  - name: voting-service
+    port: 8000
+    path: /api/votes
+    probePath: /healthz
+    dbSchema: votes
+  - name: live-update-service
+    port: 8000
+    path: /api/live
+    probePath: /healthz
