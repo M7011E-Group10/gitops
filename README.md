@@ -32,3 +32,15 @@ kctl apply -f apps/root.yaml
 
 We should delete hello-world-app, but that remains as an example for how we're supposed to add our own services later.
 The old hello-world applications will probably still remain so we should remove them once we know that this works.
+
+```bash
+# 1) Database + user in the shared Postgres (chart sets no POSTGRES_DB, so only "postgres" exists)
+kctl exec -n db -it postgres-statefulset-0 -- psql -U postgres -c "CREATE USER gamenight WITH PASSWORD '<db-pw>';"
+kctl exec -n db -it postgres-statefulset-0 -- psql -U postgres -c "CREATE DATABASE gamenight OWNER gamenight;"
+
+# 2) Namespace + app secret
+kctl create namespace gamenight-dev
+kctl create secret generic gamenight-secrets -n gamenight-dev \
+  --from-literal=DATABASE_URL='postgresql+asyncpg://gamenight:<db-pw>@postgres-service.db.svc.cluster.local:5432/gamenight' \
+  --from-literal=RABBITMQ_URL='amqp://gamenight:<rabbit-pw>@rabbitmq.rabbitmq.svc.cluster.local:5672/'
+```

@@ -1,0 +1,5 @@
+domain: gamenight-dev.group-10-m7011e-ltu.se
+certIssuer: letsencrypt-staging
+image:
+  tag: <your-git-sha>     # or latest
+replicaCount: 1
