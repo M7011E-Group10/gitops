@@ -3,4 +3,3 @@ certIssuer: letsencrypt-staging
 image:
   tag: latest     # or latest
 replicaCount: 1
-activeNightId: ""

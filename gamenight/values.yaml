@@ -1,15 +1,12 @@
 image:
   registry: ghcr.io/m7011e-group10
   tag: latest            # override per environment; prefer git SHAs
-  pullSecrets: []
 
 domain: gamenight-dev.group-10-m7011e-ltu.se
 certIssuer: letsencrypt-staging   # must match a real clusterissuer name
 replicaCount: 1
 secretName: gamenight-secrets
 configMapName: gamenight-env
-keycloakPublicUrl: https://keycloak.group-10-m7011e-ltu.se
-activeNightId: ""
 
 services:
   - name: frontend

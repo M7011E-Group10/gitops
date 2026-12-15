@@ -9,8 +9,6 @@ metadata:
     app.kubernetes.io/part-of: gamenight
 spec:
   replicas: {{ $.Values.replicaCount }}
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app.kubernetes.io/name: {{ .name }}
@@ -20,17 +18,25 @@ spec:
         app.kubernetes.io/name: {{ .name }}
         app.kubernetes.io/part-of: gamenight
     spec:
-      {{- with $.Values.image.pullSecrets }}
-      imagePullSecrets:
-        {{- toYaml . | nindent 8 }}
+      {{- if .dbSchema }}
+      initContainers:
+        - name: migrate
+          image: "{{ $.Values.image.registry }}/gamenight-{{ .name }}:{{ $.Values.image.tag }}"
+          command: ["alembic", "upgrade", "head"]
+          envFrom:
+            - configMapRef:
+                name: {{ $.Values.configMapName }}
+            - secretRef:
+                name: {{ $.Values.secretName }}
+          env:
+            - name: DB_SCHEMA
+              value: {{ .dbSchema | quote }}
       {{- end }}
       containers:
         - name: {{ .name }}
           image: "{{ $.Values.image.registry }}/gamenight-{{ .name }}:{{ $.Values.image.tag }}"
-          imagePullPolicy: Always
           ports:
             - containerPort: {{ .port }}
-          {{- if ne .name "frontend" }}
           envFrom:
             - configMapRef:
                 name: {{ $.Values.configMapName }}
@@ -45,13 +51,6 @@ spec:
             - name: DB_SCHEMA
               value: {{ .dbSchema | quote }}
             {{- end }}
-          {{- end }}
-          {{- if eq .name "frontend" }}
-          volumeMounts:
-            - name: runtime-config
-              mountPath: /usr/share/nginx/html/config.js
-              subPath: config.js
-          {{- end }}
           readinessProbe:
             httpGet:
               path: {{ .probePath }}
@@ -64,10 +63,4 @@ spec:
               port: {{ .port }}
             initialDelaySeconds: 15
             periodSeconds: 20
-      {{- if eq .name "frontend" }}
-      volumes:
-        - name: runtime-config
-          configMap:
-            name: {{ $.Values.configMapName }}
-      {{- end }}
 {{- end }}

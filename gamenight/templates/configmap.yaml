@@ -8,10 +8,3 @@ data:
   KEYCLOAK_ISSUER: "https://keycloak.group-10-m7011e-ltu.se/realms/gamenight"
   RABBITMQ_EXCHANGE: "gamenight.events"
   NOMINATION_SERVICE_URL: "http://nomination-service:8000"
-  config.js: |
-    window.__GAMENIGHT_CONFIG__ = {
-      keycloakUrl: {{ .Values.keycloakPublicUrl | quote }},
-      keycloakRealm: "gamenight",
-      keycloakClientId: "gamenight-api",
-      nightId: {{ .Values.activeNightId | quote }}
-    };
