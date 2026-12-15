@@ -26,12 +26,18 @@ data:
           "standardFlowEnabled": true,
           "directAccessGrantsEnabled": true,
           "redirectUris": [
-            "https://{{ .Values.gamenightDomain }}/*",
+            {{- range $index, $domain := .Values.gamenightDomains }}
+            {{- if $index }},{{ end }}
+            "https://{{ $domain }}/*"
+            {{- end }},
             "http://localhost:8080/*",
             "http://127.0.0.1:5173/*"
           ],
           "webOrigins": [
-            "https://{{ .Values.gamenightDomain }}",
+            {{- range $index, $domain := .Values.gamenightDomains }}
+            {{- if $index }},{{ end }}
+            "https://{{ $domain }}"
+            {{- end }},
             "http://localhost:8080",
             "http://127.0.0.1:5173"
           ]

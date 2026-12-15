@@ -1,0 +1,6 @@
+domain: gamenight-dev.group-10-m7011e-ltu.se
+certIssuer: letsencrypt-staging
+image:
+  tag: latest     # or latest
+replicaCount: 1
+activeNightId: ""

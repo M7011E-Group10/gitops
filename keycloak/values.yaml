@@ -37,6 +37,8 @@ keycloak:
 
 # Ingress configuration
 domain: keycloak.group-10-m7011e-ltu.se  # Change to your domain
-gamenightDomain: gamenight.group-10-m7011e-ltu.se
+gamenightDomains:
+  - gamenight.group-10-m7011e-ltu.se
+  - gamenight-dev.group-10-m7011e-ltu.se
 email: eligru-3@student.ltu.se
 certIssuer: letsencrypt-staging       # Use letsencrypt-prod for production

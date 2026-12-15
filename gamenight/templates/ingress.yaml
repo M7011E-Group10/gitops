@@ -4,51 +4,22 @@ metadata:
   name: gamenight
   annotations:
     cert-manager.io/cluster-issuer: {{ .Values.certIssuer }}
-    traefik.ingress.kubernetes.io/router.entrypoints: websecure
-    traefik.ingress.kubernetes.io/router.tls: "true"
-    traefik.ingress.kubernetes.io/responseforwarding.flushinterval: 1ms
 spec:
   ingressClassName: traefik
-  rules:
-    - host: {{ .Values.domain }}
-      http:
-        paths:
-          - path: /api/nights
-            pathType: Prefix
-            backend:
-              service:
-                name: game-night-service
-                port:
-                  number: 8000
-          - path: /api/nominations
-            pathType: Prefix
-            backend:
-              service:
-                name: nomination-service
-                port:
-                  number: 8000
-          - path: /api/votes
-            pathType: Prefix
-            backend:
-              service:
-                name: voting-service
-                port:
-                  number: 8000
-          - path: /api/live
-            pathType: Prefix
-            backend:
-              service:
-                name: live-update-service
-                port:
-                  number: 8000
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: frontend
-                port:
-                  number: 80
   tls:
     - hosts:
         - {{ .Values.domain }}
       secretName: gamenight-tls
+  rules:
+    - host: {{ .Values.domain }}
+      http:
+        paths:
+          {{- range .Values.services }}
+          - path: {{ .path }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .name }}
+                port:
+                  number: {{ .port }}
+          {{- end }}

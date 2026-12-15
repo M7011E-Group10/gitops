@@ -1,8 +1,13 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: gamenight-frontend-config
+  name: {{ .Values.configMapName }}
 data:
+  KEYCLOAK_URL: "http://keycloak.keycloak.svc.cluster.local:8080"
+  KEYCLOAK_REALM: "gamenight"
+  KEYCLOAK_ISSUER: "https://keycloak.group-10-m7011e-ltu.se/realms/gamenight"
+  RABBITMQ_EXCHANGE: "gamenight.events"
+  NOMINATION_SERVICE_URL: "http://nomination-service:8000"
   config.js: |
     window.__GAMENIGHT_CONFIG__ = {
       keycloakUrl: {{ .Values.keycloakPublicUrl | quote }},
