@@ -6,5 +6,6 @@ metadata:
     app: postgres
 data:
   POSTGRES_USER: {{ .Values.DBUser | quote }}
+  POSTGRES_DB: {{ .Values.DBName | quote }}
   PGDATA: /var/lib/postgresql/data
   TZ: {{ .Values.Timezone | quote }}

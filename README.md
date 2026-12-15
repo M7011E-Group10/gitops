@@ -20,6 +20,18 @@ kctl create namespace rabbitmq
 kctl create secret generic rabbitmq-credentials -n rabbitmq \
   --from-literal=RABBITMQ_DEFAULT_USER=gamenight \
   --from-literal=RABBITMQ_DEFAULT_PASS='choose-a-rabbitmq-password'
+
+# GameNight dev services
+kctl create namespace gamenight-dev
+kctl create secret generic gamenight-secrets -n gamenight-dev \
+  --from-literal=DATABASE_URL='postgresql+asyncpg://postgres:<db-password>@postgres-service.db.svc.cluster.local:5432/gamenight' \
+  --from-literal=RABBITMQ_URL='amqp://gamenight:<rabbit-password>@rabbitmq.rabbitmq.svc.cluster.local:5672/'
+
+# Only required if the GHCR packages are private and image.pullSecrets is configured
+kctl create secret docker-registry ghcr-credentials -n gamenight-dev \
+  --docker-server=ghcr.io \
+  --docker-username='<github-user>' \
+  --docker-password='<github-token-with-read:packages>'
 ```
 
 The services reach RabbitMQ at `amqp://gamenight:<password>@rabbitmq.rabbitmq.svc.cluster.local:5672/`.

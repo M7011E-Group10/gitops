@@ -23,6 +23,7 @@ spec:
         - --http-port=8080
         - --hostname-strict=false
         - --proxy=edge
+        - --import-realm
         env:
         - name: KC_DB
           value: {{ .Values.keycloak.database.vendor }}
@@ -56,6 +57,10 @@ spec:
         - name: http
           containerPort: 8080
           protocol: TCP
+        volumeMounts:
+        - name: realm-import
+          mountPath: /opt/keycloak/data/import
+          readOnly: true
         # Allows up to 10 min to start on slow machines; liveness/readiness
         # only begin once this passes.
         startupProbe:
@@ -81,3 +86,7 @@ spec:
           timeoutSeconds: 5
         resources:
           {{- toYaml .Values.keycloak.resources | nindent 10 }}
+      volumes:
+      - name: realm-import
+        configMap:
+          name: keycloak-gamenight-realm

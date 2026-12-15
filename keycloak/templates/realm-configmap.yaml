@@ -1,0 +1,46 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: keycloak-gamenight-realm
+data:
+  gamenight-realm.json: |
+    {
+      "realm": "gamenight",
+      "enabled": true,
+      "registrationAllowed": false,
+      "resetPasswordAllowed": true,
+      "verifyEmail": false,
+      "sslRequired": "external",
+      "roles": {
+        "realm": [
+          { "name": "host" },
+          { "name": "member" }
+        ]
+      },
+      "clients": [
+        {
+          "clientId": "gamenight-api",
+          "name": "Game Night API",
+          "enabled": true,
+          "publicClient": true,
+          "standardFlowEnabled": true,
+          "directAccessGrantsEnabled": true,
+          "redirectUris": [
+            {{- range $index, $domain := .Values.gamenightDomains }}
+            {{- if $index }},{{ end }}
+            "https://{{ $domain }}/*"
+            {{- end }},
+            "http://localhost:8080/*",
+            "http://127.0.0.1:5173/*"
+          ],
+          "webOrigins": [
+            {{- range $index, $domain := .Values.gamenightDomains }}
+            {{- if $index }},{{ end }}
+            "https://{{ $domain }}"
+            {{- end }},
+            "http://localhost:8080",
+            "http://127.0.0.1:5173"
+          ]
+        }
+      ]
+    }
