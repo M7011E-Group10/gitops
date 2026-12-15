@@ -20,6 +20,18 @@ kctl create namespace rabbitmq
 kctl create secret generic rabbitmq-credentials -n rabbitmq \
   --from-literal=RABBITMQ_DEFAULT_USER=gamenight \
   --from-literal=RABBITMQ_DEFAULT_PASS='choose-a-rabbitmq-password'
+
+# GameNight services
+kctl create namespace gamenight
+kctl create secret generic gamenight-backend -n gamenight \
+  --from-literal=DATABASE_URL='postgresql+asyncpg://postgres:<db-password>@postgres-service.db.svc.cluster.local:5432/gamenight' \
+  --from-literal=RABBITMQ_URL='amqp://gamenight:<rabbit-password>@rabbitmq.rabbitmq.svc.cluster.local:5672/'
+
+# Required if the GHCR packages are private
+kctl create secret docker-registry ghcr-credentials -n gamenight \
+  --docker-server=ghcr.io \
+  --docker-username='<github-user>' \
+  --docker-password='<github-token-with-read:packages>'
 ```
 
 The services reach RabbitMQ at `amqp://gamenight:<password>@rabbitmq.rabbitmq.svc.cluster.local:5672/`.
@@ -30,5 +42,12 @@ Then we apply the root config:
 kctl apply -f apps/root.yaml
 ```
 
-We should delete hello-world-app, but that remains as an example for how we're supposed to add our own services later.
-The old hello-world applications will probably still remain so we should remove them once we know that this works.
+If the main Postgres volume already exists, `POSTGRES_DB` will not create the
+database retroactively. Create it once with:
+
+```bash
+kctl exec -n db postgres-statefulset-0 -- createdb -U postgres gamenight
+```
+
+Keycloak imports the `gamenight` realm and roles, but not users or passwords.
+Create users through Keycloak and assign the `member` or `host` realm role.

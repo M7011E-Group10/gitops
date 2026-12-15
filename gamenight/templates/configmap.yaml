@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gamenight-frontend-config
+data:
+  config.js: |
+    window.__GAMENIGHT_CONFIG__ = {
+      keycloakUrl: {{ .Values.keycloakPublicUrl | quote }},
+      keycloakRealm: "gamenight",
+      keycloakClientId: "gamenight-api",
+      nightId: {{ .Values.activeNightId | quote }}
+    };

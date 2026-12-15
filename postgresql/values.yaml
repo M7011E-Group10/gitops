@@ -2,6 +2,7 @@ StorageClassName: local-path
 Timezone: "Europe/Stockholm"
 
 DBUser: "postgres"
+DBName: "gamenight"
 DBImage: postgres:16
 DBResourceLimit: false
 DBCPU: "1000m"

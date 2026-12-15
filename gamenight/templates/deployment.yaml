@@ -1,0 +1,98 @@
+{{- range $name, $service := .Values.services }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    app: {{ $name }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ $name }}
+  template:
+    metadata:
+      labels:
+        app: {{ $name }}
+    spec:
+      {{- with $.Values.image.pullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: {{ $name }}
+          image: {{ $.Values.image.repository }}/gamenight-{{ $name }}:{{ $.Values.image.tag }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ $service.port }}
+          {{- if eq $name "frontend" }}
+          volumeMounts:
+            - name: runtime-config
+              mountPath: /usr/share/nginx/html/config.js
+              subPath: config.js
+          {{- else }}
+          env:
+            - name: SERVICE_NAME
+              value: {{ $name | quote }}
+            - name: API_PREFIX
+              value: {{ $service.prefix | quote }}
+            - name: KEYCLOAK_URL
+              value: {{ $.Values.keycloakUrl | quote }}
+            - name: KEYCLOAK_ISSUER
+              value: {{ $.Values.keycloakIssuer | quote }}
+            - name: KEYCLOAK_REALM
+              value: gamenight
+            - name: RABBITMQ_EXCHANGE
+              value: gamenight.events
+            {{- if ne $name "live-update-service" }}
+            - name: DB_SCHEMA
+              value: {{ $service.schema | quote }}
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.backendSecret }}
+                  key: DATABASE_URL
+            {{- end }}
+            - name: RABBITMQ_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.backendSecret }}
+                  key: RABBITMQ_URL
+            {{- if eq $name "voting-service" }}
+            - name: RABBITMQ_NOMINATIONS_QUEUE
+              value: voting-service.nominations
+            {{- end }}
+          {{- end }}
+          readinessProbe:
+            httpGet:
+              path: {{ if eq $name "frontend" }}/{{ else }}/healthz{{ end }}
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: {{ if eq $name "frontend" }}/{{ else }}/healthz{{ end }}
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 20
+      {{- if eq $name "frontend" }}
+      volumes:
+        - name: runtime-config
+          configMap:
+            name: gamenight-frontend-config
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+spec:
+  selector:
+    app: {{ $name }}
+  ports:
+    - name: http
+      port: {{ $service.port }}
+      targetPort: http
+---
+{{- end }}

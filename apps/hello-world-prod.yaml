@@ -17,6 +17,5 @@ spec:
     server: https://kubernetes.default.svc
     namespace: hello-world-prod
   syncPolicy:
-    manual:
     syncOptions:
       - CreateNamespace=true
