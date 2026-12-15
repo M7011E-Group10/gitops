@@ -4,6 +4,8 @@ metadata:
   name: gamenight
   annotations:
     cert-manager.io/cluster-issuer: {{ .Values.certIssuer }}
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
 spec:
   ingressClassName: traefik
   tls:
@@ -15,6 +17,7 @@ spec:
       http:
         paths:
           {{- range .Values.services }}
+          {{- if ne .name "frontend" }}
           - path: {{ .path }}
             pathType: Prefix
             backend:
@@ -23,3 +26,11 @@ spec:
                 port:
                   number: {{ .port }}
           {{- end }}
+          {{- end }}
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80
