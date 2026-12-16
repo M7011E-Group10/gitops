@@ -1,6 +1,6 @@
 image:
   registry: ghcr.io/m7011e-group10
-  tag: latest
+  tag: latest-amd64
   pullPolicy: IfNotPresent
   architecture: amd64
 digests: {}

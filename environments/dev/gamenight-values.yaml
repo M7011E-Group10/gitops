@@ -1,13 +1,8 @@
 domain: gamenight-dev.group-10-m7011e-ltu.se
 certIssuer: letsencrypt-staging
 image:
-  tag: 932ae1b4220d2a30e525b6575ea4a0e0e0e6177c
+  tag: latest-amd64
   pullPolicy: IfNotPresent
   architecture: amd64
-digests:
-  frontend: sha256:7295fd86d4a78e493d66789a401a4203c8906b293430d50fb7df7f7281f5300b
-  game-night-service: sha256:e0ccdc73b520350c06bf6b996e0b86f064f8e8a57921a9e1721babf8e80fcee4
-  nomination-service: sha256:915211376505f3ca1481cfbacac82c37527df0364c8f9aec30a5252b05d80731
-  voting-service: sha256:91ac0e03803fc6ce9758abcb3e0ef3c43fb4dea077d857f0317e01665c3a945d
-  live-update-service: sha256:4d658e77077e660d066114ef1ed710e3d211b977d36f560206775506336017cc
+digests: {}
 replicaCount: 1
