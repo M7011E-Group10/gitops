@@ -27,6 +27,7 @@ spec:
         - name: {{ .name }}
           image: "{{ $.Values.image.registry }}/gamenight-{{ .name }}:{{ $.Values.image.tag }}"
           imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          terminationMessagePolicy: FallbackToLogsOnError
           ports:
             - containerPort: {{ .port }}
           {{- if ne .name "frontend" }}
@@ -74,6 +75,6 @@ spec:
       volumes:
         - name: runtime-config
           configMap:
-            name: {{ $.Values.configMapName }}
+            name: gamenight-frontend-config
       {{- end }}
 {{- end }}
