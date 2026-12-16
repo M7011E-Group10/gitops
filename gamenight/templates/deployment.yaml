@@ -26,7 +26,7 @@ spec:
       containers:
         - name: {{ .name }}
           image: "{{ $.Values.image.registry }}/gamenight-{{ .name }}:{{ $.Values.image.tag }}"
-          imagePullPolicy: Always
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
           ports:
             - containerPort: {{ .port }}
           {{- if ne .name "frontend" }}
