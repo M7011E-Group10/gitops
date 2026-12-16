@@ -35,6 +35,26 @@ spec:
           {{- end }}
           imagePullPolicy: {{ $.Values.image.pullPolicy }}
           terminationMessagePolicy: FallbackToLogsOnError
+          {{- if eq .name "frontend" }}
+          command:
+            - /bin/sh
+            - /docker-entrypoint.sh
+          args:
+            - nginx
+            - -g
+            - daemon off;
+          {{- else }}
+          command:
+            - /usr/local/bin/python3.12
+          args:
+            - -m
+            - uvicorn
+            - app.main:app
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8000"
+          {{- end }}
           ports:
             - containerPort: {{ .port }}
           {{- if ne .name "frontend" }}
