@@ -1,4 +1,5 @@
 {{- range .Values.services }}
+{{- $digest := index $.Values.digests .name }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -23,9 +24,15 @@ spec:
       annotations:
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") $ | sha256sum }}
     spec:
+      nodeSelector:
+        kubernetes.io/arch: {{ $.Values.image.architecture }}
       containers:
         - name: {{ .name }}
+          {{- if $digest }}
+          image: "{{ $.Values.image.registry }}/gamenight-{{ .name }}@{{ $digest }}"
+          {{- else }}
           image: "{{ $.Values.image.registry }}/gamenight-{{ .name }}:{{ $.Values.image.tag }}"
+          {{- end }}
           imagePullPolicy: {{ $.Values.image.pullPolicy }}
           terminationMessagePolicy: FallbackToLogsOnError
           ports:
