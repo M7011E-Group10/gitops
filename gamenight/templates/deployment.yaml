@@ -36,13 +36,8 @@ spec:
           imagePullPolicy: {{ $.Values.image.pullPolicy }}
           terminationMessagePolicy: FallbackToLogsOnError
           {{- if eq .name "frontend" }}
-          command:
-            - /bin/sh
-            - /docker-entrypoint.sh
-          args:
-            - nginx
-            - -g
-            - daemon off;
+          # Start nginx directly; the image's /docker-entrypoint.sh exits immediately without starting it.
+          command: ["nginx", "-g", "daemon off;"]
           {{- end }}
           ports:
             - containerPort: {{ .port }}
