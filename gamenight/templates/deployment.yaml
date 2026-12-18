@@ -52,14 +52,14 @@ spec:
               value: {{ .name | quote }}
             - name: API_PREFIX
               value: {{ .path | quote }}
-          securityContext:
-            runAsNonRoot: true
-            runAsUser: 10001
-            runAsGroup: 10001
             {{- if .dbSchema }}
             - name: DB_SCHEMA
               value: {{ .dbSchema | quote }}
             {{- end }}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
           {{- end }}
           {{- if eq .name "frontend" }}
           volumeMounts:
