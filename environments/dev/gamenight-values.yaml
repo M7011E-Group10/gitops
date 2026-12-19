@@ -1,7 +1,7 @@
 domain: gamenight-dev.group-10-m7011e-ltu.se
 certIssuer: letsencrypt-staging
 image:
-  tag: c57de06248227fd576d7a436103819b330dfb390
+  tag: 64061a584322defe27d9d67ba9b941c0bb8f7b63
   pullPolicy: IfNotPresent
   architecture: amd64
 digests: {}
