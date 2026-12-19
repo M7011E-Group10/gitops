@@ -8,6 +8,7 @@ data:
   KEYCLOAK_ISSUER: "https://keycloak.group-10-m7011e-ltu.se/realms/gamenight"
   RABBITMQ_EXCHANGE: "gamenight.events"
   NOMINATION_SERVICE_URL: "http://nomination-service:8000"
+  VALIDATE_NOMINATION_FALLBACK: "true"
 ---
 apiVersion: v1
 kind: ConfigMap
