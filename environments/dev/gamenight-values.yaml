@@ -1,7 +1,7 @@
 domain: gamenight-dev.group-10-m7011e-ltu.se
 certIssuer: letsencrypt-prod
 image:
-  tag: 1daa15013facb73e1bb8cfa4c486f13fda1f7c1a
+  tag: 64fed6656d854250bd12facb183296ee24f5176b
   pullPolicy: IfNotPresent
   architecture: amd64
 digests: {}
