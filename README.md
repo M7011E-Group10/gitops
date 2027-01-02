@@ -87,7 +87,8 @@ The ingresses refer to these issuers by name. They are defined in
 [`setup/cluster-issuers.yaml`](setup/cluster-issuers.yaml), so clone this repository first:
 
 > [!Note]
-> The email values are for notifications and not necessarily needed. If you feel it's unnecessary, you can remove those lines.
+> Before applying the file, replace `your@email.com` in it with your own address. It is an optional contact for the
+> Let's Encrypt account, so you can also remove both `email` lines.
 
 ```bash
 git clone https://github.com/M7011E-Group10/gitops.git ~/gitops
@@ -95,7 +96,7 @@ cd ~/gitops
 
 kubectl apply -f setup/cluster-issuers.yaml
 kubectl wait --for=condition=Ready clusterissuer --all --timeout=180s
-kubectl get cluterissuers #Verify that this prints a ready
+kubectl get clusterissuers   # READY should be True for both
 ```
 
 The charts use `letsencrypt-prod`. While experimenting, set `certIssuer` to `letsencrypt-staging` to avoid
@@ -105,13 +106,13 @@ Let's Encrypt's rate limits. Browsers do not trust staging certificates.
 
 Install helm by following the [docs](https://helm.sh/docs/intro/install/). It is used to install Argo CD.
 
-This uses the course's chart, which installs Argo CD v2.13.2, with our settings from
-[`setup/argocd-values.yaml`](setup/argocd-values.yaml).
+The chart in [`setup/argocd-install`](setup/argocd-install) is copied from the course and installs Argo CD
+v2.13.2. Our settings are in [`argocd-values.yaml`](setup/argocd-install/argocd-values.yaml).
 
 ```bash
 cd ~/gitops
-helm install argocd \
-  -f setup/argocd-values.yaml \
+helm install argocd ./setup/argocd-install \
+  -f setup/argocd-install/argocd-values.yaml \
   -n argocd --create-namespace --timeout 10m
 
 kubectl get pods -n argocd -w # Wait for all pods to show running and ready (takes around 3 minutes)
@@ -161,7 +162,7 @@ kubectl create secret generic gamenight-secrets -n gamenight-dev \
 
 > [!IMPORTANT]
 > PostgreSQL, RabbitMQ and Keycloak only read these passwords the first time they start with an empty
-> volume. Changing a secret later does not change the password, it only makes logins fail.
+> volume. Changing a secret later does not change the password, and can make logins fail.
 
 ### 6. Deploy everything
 
@@ -174,20 +175,26 @@ kubectl get applications -n argocd -w   # Ctrl+C to stop watching
 Keycloak can take up to 10 minutes on a slow server, and the backend services may restart a few times while
 they wait for PostgreSQL and RabbitMQ. The `gamenight` database and its tables are created automatically.
 
-### 7. Create users
+### 7. Set the default role and create users
 
 The `gamenight` realm, its client and the roles `host` and `member` are imported when Keycloak first
-starts, but no users are. Self-registration is turned off, so an administrator creates each account:
+starts, but no users are. Users need the role `member` or `host` to nominate and vote, so start by making
+`member` the default. This only needs to be done once:
 
 1. Open <https://keycloak.group-10-m7011e-ltu.se/admin> and log in as `admin`. To show the password:
    ```bash
    kubectl get secret keycloak-admin-secret -n keycloak -o jsonpath='{.data.password}' | base64 -d; echo
    ```
 2. Switch from the `master` realm to **gamenight** in the top left corner.
-3. Under **Users**, select **Add user**. Fill in username, email, first name and last name.
-4. Under **Credentials**, set a password.
-5. Under **Role mapping**, assign the realm role `member` or `host`. Without one of these, the user can
-   log in but gets a 403 error when nominating or voting.
+3. Go to **Realm settings → User registration → Default roles** and select **Assign role**.
+4. Select `member` and then **Assign**. If it is not listed, change the filter to **Filter by realm roles**.
+
+Self-registration is turned off, so an administrator creates each account, also in the **gamenight** realm:
+
+1. Under **Users**, select **Add user**. Fill in username, email, first name and last name, then **Create**.
+2. Under **Credentials**, set a password.
+3. To let the user withdraw other people's nominations, also assign the realm role `host` under
+   **Role mapping**.
 
 ### 8. Check that it works
 
@@ -210,7 +217,7 @@ Make these changes on `main` before you start, and replace the addresses in the 
 | GameNight address           | `domain` in `environments/dev/gamenight-values.yaml`                                                                |
 | Keycloak address            | `domain` in `keycloak/values.yaml`, and `KEYCLOAK_ISSUER` and `keycloakUrl` in `gamenight/templates/configmap.yaml` |
 | Addresses allowed to log in | `gamenightDomains` in `keycloak/values.yaml`                                                                        |
-| Argo CD address             | `argocd.domain` in `setup/argocd-values.yaml`                                                                       |
+| Argo CD address             | `argocd.domain` in `setup/argocd-install/argocd-values.yaml`                                                        |
 | Git repository              | `repoURL` in every file in `apps/`                                                                                  |
 | Image registry              | `image.registry` in `gamenight/values.yaml`                                                                         |
 
